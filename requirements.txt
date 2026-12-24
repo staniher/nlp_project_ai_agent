@@ -1,9 +1,7 @@
 fastapi==0.115.0
 uvicorn[standard]==0.30.6
-requests==2.32.3
-beautifulsoup4==4.12.3
-jinja2==3.1.4
 pydantic
 openai==1.107.0
-pytest==8.3.3
 httpx==0.27.2
+pytest==8.3.3
+# anthropic>=2,<3   # à activer pour utiliser ANTHROPIC_API_KEY

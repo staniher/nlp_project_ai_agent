@@ -1,39 +1,20 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agent étudiant UAC - Démonstration hybride</title>
-    <link rel="stylesheet" href="/static/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant de l'UAC : page d'essai</title>
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1.2rem;color:#1b2430}h1{font-size:1.6rem}</style>
 </head>
 <body>
-    <main class="demo-page">
-        <section class="hero">
-            <span class="demo-badge">Démo du widget greffable</span>
-            <h1>Agent étudiant UAC — version hybride intelligente</h1>
-            <p>Cette page démontre un widget popup circulaire pouvant être greffé au coin inférieur droit d'un site web.</p>
-            <p>Le projet utilise une stratégie <strong>règles d'abord</strong> :</p>
-            <ul>
-                <li>les horaires des cours par promotion ;</li>
-                <li>le calendrier académique ;</li>
-                <li>les annonces UAC ;</li>
-                <li>les examens, jurys et rattrapages.</li>
-            </ul>
-            <p>Le LLM n'est appelé qu'en <strong>secours</strong> pour les questions ambiguës, ce qui garde le coût très faible.</p>
-            <div class="examples">
-                <p><strong>Exemples :</strong></p>
-                <ul>
-                    <li>Je suis en L1GAP, quel est mon horaire cette semaine ?</li>
-                    <li>L3GI activité de demain</li>
-                    <li>Montre-moi le calendrier académique.</li>
-                    <li>Quelles sont les dernières annonces UAC ?</li>
-                    <li>Y a-t-il des infos récentes sur les examens ?</li>
-                </ul>
-            </div>
-            <p><strong>Intégration :</strong> ajoute simplement <code>&lt;script src="https://votre-backend/static/widget.js"&gt;&lt;/script&gt;</code> dans le site cible.</p>
-        </section>
-    </main>
-
-    <script src="/static/widget.js?v=5"></script>
+<h1>Assistant de l'UAC : page d'essai</h1>
+<p>Ouvrez « Une question ? » en bas à droite, puis essayez :</p>
+<ul>
+<li>Horaire de L1IAGE demain</li>
+<li>Quel était le délai de réinscription ?</li>
+<li>Combien coûte la L1 en sciences appliquées ?</li>
+<li>Quelles sont les dernières annonces ?</li>
+</ul>
+<script src="/static/widget.js"></script>
 </body>
 </html>

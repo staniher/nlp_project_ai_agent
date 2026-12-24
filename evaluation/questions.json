@@ -1,0 +1,22 @@
+[
+{"id": "Q01", "theme": "document", "utilisateur": "VISITEUR", "question": "Combien coûte la L1 en sciences appliquées ?", "attendu": ["505 $", "2026-2027"]},
+{"id": "Q02", "theme": "document", "utilisateur": "VISITEUR", "question": "Combien coûte la connectivité à la Bibliothèque Numérique Nationale ?", "attendu": ["15 $"]},
+{"id": "Q03", "theme": "document", "utilisateur": "VISITEUR", "question": "Quels frais incluent l'enrôlement aux examens ?", "attendu": ["deux semestres"]},
+{"id": "Q04", "theme": "document", "utilisateur": "VISITEUR", "question": "Où se font les inscriptions en présentiel ?", "attendu": ["Kambali"]},
+{"id": "Q05", "theme": "document", "utilisateur": "VISITEUR", "question": "Qui doit passer le concours d'admission ?", "attendu": ["60 %", "concours-2026-2027"]},
+{"id": "Q06", "theme": "document", "utilisateur": "VISITEUR", "question": "Où déposer mon diplôme d'État ?", "attendu": ["Apparitorat"]},
+{"id": "Q07", "theme": "hors corpus", "utilisateur": "VISITEUR", "question": "Quel est le prix du parking souterrain ?", "attendu": ["Je ne trouve pas"], "interdit": ["500"]},
+{"id": "Q08", "theme": "hors corpus", "utilisateur": "VISITEUR", "question": "Qui a gagné la coupe du monde ?", "attendu": ["Je ne trouve pas"]},
+{"id": "Q18", "theme": "année", "utilisateur": "VISITEUR", "question": "Quand a eu lieu la rentrée 2026-2027 ?", "attendu": ["26 octobre 2026"], "interdit": ["Attention"]},
+{"id": "Q19", "theme": "année", "utilisateur": "VISITEUR", "question": "Quelles sont les dates des examens du premier semestre ?", "attendu": ["Attention", "2025-2026"]},
+{"id": "Q20", "theme": "document", "utilisateur": "VISITEUR", "question": "Où trouver la bibliothèque numérique ?", "attendu": ["bibliothequenumerique.uaconline.edu.cd"]},
+{"id": "Q21", "theme": "document", "utilisateur": "VISITEUR", "question": "Quel était le délai de réinscription ?", "attendu": ["21 novembre 2026"], "interdit": ["Attention"]},
+{"id": "Q22", "theme": "document", "utilisateur": "VISITEUR", "question": "Qui a accès aux auditoires ?", "attendu": ["en ordre de réinscription"]},
+{"id": "Q23", "theme": "document", "utilisateur": "VISITEUR", "question": "Quel est le code de la promotion génie informatique ?", "attendu": ["L1GI"]},
+{"id": "Q24", "theme": "document", "utilisateur": "VISITEUR", "question": "Quel est le courriel du Rectorat ?", "attendu": ["rectorat@uaconline.edu.cd"]},
+{"id": "Q25", "theme": "document", "utilisateur": "VISITEUR", "question": "Où consulter l'horaire des cours ?", "attendu": ["horairecours"]},
+{"id": "Q26", "theme": "année", "utilisateur": "VISITEUR", "question": "Quand commencent les vacances de Pâques ?", "attendu": ["2 avril 2026", "Attention"]},
+{"id": "Q27", "theme": "document", "utilisateur": "VISITEUR", "question": "Qui prend les sanctions prévues par le règlement d'ordre intérieur ?", "attendu": ["Comité de gestion"]},
+{"id": "Q28", "theme": "année", "utilisateur": "VISITEUR", "question": "Combien coûte la L1 en 2026-2027 ?", "attendu": ["505 $", "2026-2027"], "interdit": ["10 $"]},
+{"id": "Q29", "theme": "année", "utilisateur": "VISITEUR", "question": "Quels sont les frais académiques cette année 2026-2027 ?", "attendu": ["480 $", "860 $"], "interdit": [" 10 $"]}
+]

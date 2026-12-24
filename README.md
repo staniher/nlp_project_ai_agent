@@ -1,121 +1,42 @@
-# Agent étudiant UAC — version hybride intelligente (règles + LLM)
+# Assistant de l'UAC
 
-Ce projet propose un agent conversationnel pour les étudiants de l'Université de l'Assomption au Congo.
+Il répond aux étudiants d'après les pages publiques de l'Université de l'Assomption au Congo, avec un lien vers la source.
 
-La stratégie est **hybride** :
-- les questions fréquentes sur les **horaires**, le **calendrier académique**, les **annonces** et les **examens** sont traitées par des **règles + outils de scraping**, sans coût LLM ;
-- le LLM OpenAI n'est utilisé qu'en **secours** pour les questions ambiguës ou générales.
+## Ce qui change par rapport à l'ancien chat
 
-Ainsi, le coût reste **quasi nul** dans l'usage normal.
+| Ancien | Nouveau |
+| --- | --- |
+| La dernière promotion demandée était gardée pour tous les visiteurs | Aucune mémoire partagée |
+| L'IA répondait sans document, en secours | L'IA répond d'après des documents et cite sa source |
+| Les mois abrégés (« Déc ») empêchaient le filtre « demain » | Dates lues correctement, à l'heure de Butembo |
+| Toute page web pouvait appeler le service | Seul le site de l'UAC est autorisé |
+| Pas de limite de questions | 8 par minute et par visiteur, 2 000 par jour (`MAX_MINUTE`, `MAX_JOUR`) |
+| Les erreurs internes étaient affichées | Un message simple, le détail reste sur le serveur |
 
-## 1. Fonctionnalités
+L'horaire et les annonces restent lus en direct sur le site, sans passer par l'IA.
 
-- widget popup circulaire greffable en bas à droite ;
-- backend FastAPI ;
-- scraping UAC pour les horaires par promotion ;
-- scraping du calendrier académique ;
-- scraping des annonces UAC ;
-- extraction des informations d'examens depuis le calendrier académique ;
-- mémoire courte de session ;
-- secours LLM optionnel pour les questions non couvertes par règles.
+## Mise en ligne
 
-## 2. Sources UAC utilisées
+La commande de démarrage et les adresses ne changent pas. Le site n'a rien à modifier.
 
-- Horaires : `/horairecours`
-- Calendrier académique : `/calendrieracademique`
-- Annonces / actualités : pages `lecture?uacnews=...`
-- Examens : extraits du calendrier académique
+- `OPENAI_API_KEY` présente : l'IA d'OpenAI rédige les réponses (`OPENAI_MODEL`, par défaut `gpt-5.4-nano`).
+- `ANTHROPIC_API_KEY` présente : activer aussi `anthropic` dans `requirements.txt`.
+- Aucune clé : l'assistant recopie le passage officiel le plus proche, sans IA.
 
-## 3. Architecture
+`/health` indique le mode utilisé. Fixez un plafond de dépense chez le fournisseur.
 
-1. Le widget envoie le message à `/api/chat`.
-2. L'agent classe la demande par règles.
-3. Si l'intention est claire, l'outil correspondant est appelé directement.
-4. Si la question est ambiguë, le secours OpenAI peut être utilisé.
-5. La réponse est renvoyée au widget.
+**Revenir en arrière** : dans Render, redéployer la branche `ancien-chat`, ou annuler la fusion.
 
-## 4. Pourquoi cette version coûte peu
+## Essayer
 
-Dans un contexte universitaire, la majorité des questions ressemblent à :
-- « Je suis en L3GI, quelle est mon activité de demain ? »
-- « Montre-moi le calendrier académique »
-- « Quelles sont les dernières annonces ? »
-- « Y a-t-il des infos sur les examens ? »
+    pip install -r requirements.txt
+    uvicorn app.main:app --reload      # http://127.0.0.1:8000
+    pytest
+    python evaluer.py                  # questions de contrôle
 
-Ces cas sont gérés **sans appel LLM**.
+## Mettre à jour les documents
 
-## 5. Lancement local
+`corpus/` contient des résumés de pages publiques, avec leur année et leur source, à faire valider par chaque service.
+`python importer_uac.py` prépare de nouvelles pages dans `a_valider/`. Relire, dater, déplacer dans `corpus/`, tester, publier.
 
-```bash
-conda create -n uac_agent_hybrid python=3.10 -y
-conda activate uac_agent_hybrid
-cd uac_schedule_agent_hybrid
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-Puis ouvrir :
-
-```text
-http://127.0.0.1:8000
-```
-
-## 6. Secours LLM optionnel
-
-Le secours LLM est facultatif.
-
-Si tu veux l'activer :
-
-### Windows cmd / Anaconda Prompt
-
-```bat
-set OPENAI_API_KEY=""
-set OPENAI_MODEL=gpt-5.4-nano
-set USE_OPENAI_TOOL_CALLING=true
-set USE_HYBRID_LLM_FALLBACK=true
-uvicorn app.main:app --reload
-```
-
-### Sans OpenAI
-
-Le projet fonctionne aussi sans clé API pour les usages métiers principaux.
-
-## 7. Exemple d'intégration du widget
-
-Ajoute simplement ce script dans le site cible :
-
-```html
-<script src="https://votre-backend/static/widget.js"></script>
-```
-
-## 8. Tests logiciels
-
-Lancer les tests :
-
-```bash
-pytest
-```
-
-## 9. Limites actuelles
-
-Ce projet est un **starter project pédagogique cohérent et fonctionnel**, mais pas encore un produit final industriel.
-
-Limites actuelles :
-
-- la classification repose surtout sur des règles simples ;
-- la mémoire de conversation est minimale ;
-- le parsing dépend de la structure actuelle du site UAC ;
-- il n'y a pas encore de base vectorielle ni de RAG ;
-- le secours LLM ne sert pas encore à faire du raisonnement multi-outils complexe.
-
-## 10. Extensions possibles
-
-Pour une version plus avancée, on peut ajouter :
-
-- vraie mémoire conversationnelle persistante ;
-- détection floue des promotions avec fautes de frappe ;
-- journalisation ;
-- authentification ;
-- multi-outils enrichis (salles, résultats, règlements, PDF) ;
-- RAG sur documents UAC ;
-- tableau de bord admin.
+Barème 2026-2027 : `noyau/frais.py`, à mettre à jour chaque année. À compléter en priorité : calendrier 2026-2027.

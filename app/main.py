@@ -1,65 +1,82 @@
-# Ce module expose l'application FastAPI, la page de démonstration et l'API de chat.
+"""Le serveur de l'assistant UAC. Commande de démarrage inchangée : uvicorn app.main:app
 
-from pathlib import Path  # Cette ligne importe une gestion sûre des chemins de fichiers.
+Les adresses de l'ancien chat sont conservées (/static/widget.js, /api/chat, /health) :
+le site n'a rien à modifier. Aucune mémoire n'est partagée entre les visiteurs.
+"""
+import json
+import logging
+import os
+from pathlib import Path
 
-from fastapi import FastAPI  # Cette ligne importe la classe principale FastAPI.
-from fastapi import Request  # Cette ligne importe l'objet Request.
-from fastapi.middleware.cors import CORSMiddleware  # Cette ligne importe le middleware CORS.
-from fastapi.responses import HTMLResponse  # Cette ligne importe la réponse HTML.
-from fastapi.staticfiles import StaticFiles  # Cette ligne importe le serveur de fichiers statiques.
-from fastapi.templating import Jinja2Templates  # Cette ligne importe le moteur de templates.
+# Le fournisseur est choisi d'après la clé présente. Sans clé, l'assistant ne rédige pas :
+# il recopie le passage officiel le plus proche, ou dit qu'il ne trouve pas.
+if not os.getenv("CAMPUS_MODELE"):
+    os.environ["CAMPUS_MODELE"] = ("openai" if os.getenv("OPENAI_API_KEY", "").strip()
+                                   else "anthropic" if os.getenv("ANTHROPIC_API_KEY", "").strip() else "demo")
 
-from app.agent import build_agent  # Cette ligne importe la fabrique d'agent.
-from app.models import ChatRequest  # Cette ligne importe le modèle de requête.
-from app.models import ChatResponse  # Cette ligne importe le modèle de réponse.
+from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
+from noyau.public import CONTACT, Limites, creer_assistant, repondre
 
-BASE_DIR = Path(__file__).resolve().parent  # Cette ligne calcule le dossier de l'application.
-STATIC_DIR = BASE_DIR / "static"  # Cette ligne construit le chemin du dossier statique.
-TEMPLATES_DIR = BASE_DIR / "templates"  # Cette ligne construit le chemin du dossier des templates.
+ICI = Path(__file__).resolve().parent
+ORIGINES = os.getenv("ORIGINES", "https://uaconline.edu.cd,https://www.uaconline.edu.cd").split(",")
+MODE = {"demo": "passages officiels, sans IA"}.get(os.environ["CAMPUS_MODELE"], os.environ["CAMPUS_MODELE"])
 
-app = FastAPI(  # Cette ligne crée l'application FastAPI.
-    title="UAC Student Agent - Hybride intelligent",
-    description="Agent conversationnel UAC hybride : règles d'abord, LLM en secours.",
-    version="5.0.0",
-)
-
-app.add_middleware(  # Cette ligne ajoute le middleware CORS pour faciliter l'intégration du widget.
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")  # Cette ligne sert les fichiers CSS et JS.
-templates = Jinja2Templates(directory=str(TEMPLATES_DIR))  # Cette ligne configure le rendu des templates.
-agent = build_agent()  # Cette ligne construit l'agent hybride partagé au démarrage.
+app = FastAPI(title="Assistant UAC", version="6.0.0", docs_url=None, redoc_url=None)
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINES, allow_methods=["GET", "POST"],
+                   allow_headers=["Content-Type"])
+app.mount("/static", StaticFiles(directory=ICI / "static"), name="static")
+assistant, limites = creer_assistant(), Limites()
 
 
-@app.get("/", response_class=HTMLResponse)  # Cette ligne déclare la page d'accueil de démonstration.
-def home(request: Request) -> HTMLResponse:  # Cette ligne définit la vue HTML.
-    return templates.TemplateResponse(request, "index.html", {})  # Cette ligne renvoie la page avec le widget chargé.
+@app.get("/", response_class=HTMLResponse)
+def accueil():
+    return (ICI / "templates" / "index.html").read_text(encoding="utf-8")
 
 
-@app.get("/health")  # Cette ligne déclare une route de santé simple.
-def health() -> dict:  # Cette ligne définit la vue JSON de santé.
-    return {"status": "ok", "mode": "hybrid_rules_first"}  # Cette ligne renvoie un statut minimal.
+@app.get("/health")
+@app.get("/sante")
+def sante():
+    return {"status": "ok", "mode": MODE, "documents": len({p.source for p in assistant.index.passages})}
 
 
-@app.post("/api/chat", response_model=ChatResponse)  # Cette ligne déclare l'endpoint principal du chat.
-def chat(payload: ChatRequest) -> ChatResponse:  # Cette ligne définit le traitement de la requête de chat.
-    try:  # Cette ligne ouvre un bloc protégé pour éviter les erreurs 500 brutes.
-        return agent.run(payload)  # Cette ligne délègue le traitement complet à l'agent.
-    except Exception as exc:  # Cette ligne capture toute erreur imprévue.
-        return ChatResponse(  # Cette ligne renvoie une réponse API propre même en cas d'erreur interne.
-            answer=f"Une erreur interne est survenue côté serveur : {exc}",
-            promotion=None,
-            intent="internal_error",
-            mode="hybrid_rules_first",
-            schedule_entries=[],
-            calendar_events=[],
-            news_items=[],
-            exam_items=[],
-            tool_trace=None,
-        )
+async def traiter(request: Request, champ: str):
+    """(texte, sources, code HTTP)"""
+    origine = request.headers.get("origin")
+    if origine and origine not in ORIGINES and origine.split("//")[-1] != request.headers.get("host"):
+        return "Accès refusé.", [], 403
+    corps = await request.body()
+    try:
+        if len(corps) > 10000:
+            raise ValueError
+        question = json.loads(corps)[champ].strip()
+        if not question:
+            raise ValueError
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return "Question invalide.", [], 400
+    adresse = request.headers.get("x-forwarded-for", request.client.host if request.client else "?")
+    if refus := limites.refuser(adresse.split(",")[0].strip()):
+        return refus, [], 429
+    try:
+        texte, sources = await run_in_threadpool(repondre, assistant, question)
+        return texte, sources, 200
+    except Exception:
+        logging.exception("échec de la réponse")          # le détail reste dans les journaux du serveur
+        return f"L'assistant est indisponible. Écrivez à {CONTACT}.", [], 502
+
+
+@app.post("/question")
+async def question(request: Request):
+    texte, sources, code = await traiter(request, "question")
+    return JSONResponse({"reponse": texte, "sources": sources} if code == 200 else {"erreur": texte}, code)
+
+
+@app.post("/api/chat")
+async def ancien_chat(request: Request):
+    """Format de l'ancien widget, encore présent dans le cache de certains navigateurs."""
+    texte, sources, _ = await traiter(request, "message")
+    return {"answer": texte + "".join(f"\nSource : {s}" for s in sources)}
