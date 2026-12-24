@@ -12,8 +12,8 @@
   const racine = hote.attachShadow({ mode: "open" });     // le style du site et du chat ne se mélangent pas
   racine.innerHTML = `<style>
     :host{all:initial}*{box-sizing:border-box;font:15px/1.45 system-ui,sans-serif}
-    #ouvrir{position:fixed;right:20px;bottom:20px;z-index:99999;border:0;border-radius:28px;padding:14px 20px;background:#12507b;color:#fff;font-weight:600;cursor:pointer}
-    section{position:fixed;right:20px;bottom:84px;z-index:99999;width:min(370px,calc(100vw - 40px));height:min(520px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fff;color:#1b2430;border:1px solid #c9d2da;border-radius:12px;overflow:hidden}
+    #ouvrir{position:fixed;right:68px;bottom:20px;z-index:99999;border:0;border-radius:28px;padding:14px 20px;background:#12507b;color:#fff;font-weight:600;cursor:pointer}
+    section{position:fixed;right:20px;bottom:96px;z-index:99999;width:min(370px,calc(100vw - 40px));height:min(520px,calc(100vh - 122px));display:flex;flex-direction:column;background:#fff;color:#1b2430;border:1px solid #c9d2da;border-radius:12px;overflow:hidden}
     section[hidden]{display:none}h2{margin:0;padding:14px 16px;background:#12507b;color:#fff;font-size:16px;font-weight:600}
     #fil{flex:1;overflow:auto;padding:14px}#fil p{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#eef3f7;white-space:pre-line;overflow-wrap:anywhere}
     #fil .moi{background:#12507b;color:#fff;margin-left:36px}#fil a{display:block;color:#12507b;font-size:13px;margin:-4px 0 12px;overflow-wrap:anywhere}

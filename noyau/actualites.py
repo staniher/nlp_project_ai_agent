@@ -37,6 +37,9 @@ def analyser_annonces(html):
 def repondre(question):
     """(texte, sources) pour une demande de liste, sinon None : la question suit alors le chemin normal."""
     q = sans_accents(question)
+    if re.search(r"\b(internet|web|google|monde|pays|rdc|congo|kinshasa|goma|beni|bukavu|lubumbashi|politique|sport\w*|football)\b",
+                 re.sub(r"assomption au congo", "", q)) and not re.search(r"\buac\b|assomption", q):
+        return None                      # l'actualité hors de l'UAC n'est pas une annonce de l'UAC
     if re.search(r"\b(annonces?|actualites?|nouvelles recentes|dernieres nouvelles)\b", q):
         try:
             annonces = analyser_annonces(lire("accueil"))[:5]

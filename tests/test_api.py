@@ -62,3 +62,30 @@ def test_frais_sans_ia():
 def test_situation_personnelle_jamais_donnee():
     r = client.post("/question", json={"question": "Combien Jean Kambale a deja paye ?"}, headers=SITE).json()
     assert "personnelle" in r["reponse"] and r["sources"] == []
+
+
+def test_actualite_hors_uac_ne_donne_pas_les_annonces(monkeypatch):
+    from noyau import actualites
+    monkeypatch.setattr(actualites, "lire", lambda page: '<a href="lecture?uacnews=9">Une annonce assez longue</a>')
+    assert actualites.repondre("Cherche sur Internet les dernières nouvelles à Kinshasa") is None
+    assert "Une annonce" in actualites.repondre("Quelles sont les dernières annonces ?")[0]
+    assert "Une annonce" in actualites.repondre("Les actualités de l'Université de l'Assomption au Congo")[0]
+
+
+def test_recherche_web_refusee_repond_quand_meme(monkeypatch):
+    import types
+    import anthropic
+    import httpx
+    from noyau.modele import Anthropic
+    appels = []
+
+    def creer(**o):
+        appels.append(o)
+        if "tools" in o:
+            rep = httpx.Response(400, request=httpx.Request("POST", "https://x"))
+            raise anthropic.BadRequestError("non", response=rep, body=None)
+        return types.SimpleNamespace(content=[types.SimpleNamespace(type="text", text="Bonjour", citations=None)], stop_reason="end_turn")
+    m = Anthropic.__new__(Anthropic)
+    m.noms, m.client = {"petit": "x"}, types.SimpleNamespace(messages=types.SimpleNamespace(create=creer))
+    assert m.chercher_web("c", "q") == ("Bonjour", [])
+    assert "user_location" not in appels[0]["tools"][0]

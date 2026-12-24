@@ -6,6 +6,7 @@ CAMPUS_MODELE=anthropic  API d'Anthropic (variable ANTHROPIC_API_KEY)
 CAMPUS_MODELE=openai     API d'OpenAI (variables OPENAI_API_KEY et OPENAI_MODEL)
 """
 import json
+import logging
 import os
 import re
 import urllib.request
@@ -56,16 +57,16 @@ class Anthropic:
         """(texte, liens cités). Claude décide lui-même s'il faut chercher ; deux recherches au plus."""
         import anthropic
         messages, outil = [{"role": "user", "content": question}], {
-            "type": "web_search_20250305", "name": "web_search", "max_uses": 2,
-            "user_location": {"type": "approximate", "city": "Butembo", "country": "CD", "timezone": "Africa/Lubumbashi"}}
+            "type": "web_search_20250305", "name": "web_search", "max_uses": 2}
         options, blocs = {"tools": [outil]}, []
         for _ in range(3):
             try:
                 r = self.client.messages.create(model=self.noms["petit"], max_tokens=1500, system=systeme,
                                                 messages=messages, **options)
-            except anthropic.BadRequestError:
+            except anthropic.BadRequestError as erreur:
                 if not options:
                     raise
+                logging.warning("recherche web refusée : %s", erreur)
                 options = {}                         # recherche web non autorisée sur ce compte : réponse sans web
                 messages = messages[:1]
                 continue
