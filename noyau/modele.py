@@ -32,7 +32,7 @@ def creer():
 class Anthropic:
     def __init__(self):
         import anthropic
-        self.client = anthropic.Anthropic(timeout=40, max_retries=1)
+        self.client = anthropic.Anthropic()
         self.noms = {"petit": os.getenv("ANTHROPIC_PETIT", "claude-haiku-5-5"),
                      "grand": os.getenv("ANTHROPIC_GRAND", "claude-sonnet-5-6")}
 
@@ -50,6 +50,33 @@ class Anthropic:
                         for b in r.content if b.type == "tool_use"],
                        [b.model_dump(exclude_none=True) for b in r.content],
                        entree, u.output_tokens, self.noms[taille])
+
+
+    def chercher_web(self, systeme, question):
+        """(texte, liens cités). Claude décide lui-même s'il faut chercher ; deux recherches au plus."""
+        import anthropic
+        messages, outil = [{"role": "user", "content": question}], {
+            "type": "web_search_20250305", "name": "web_search", "max_uses": 2,
+            "user_location": {"type": "approximate", "city": "Butembo", "country": "CD", "timezone": "Africa/Lubumbashi"}}
+        options, blocs = {"tools": [outil]}, []
+        for _ in range(3):
+            try:
+                r = self.client.messages.create(model=self.noms["petit"], max_tokens=1500, system=systeme,
+                                                messages=messages, **options)
+            except anthropic.BadRequestError:
+                if not options:
+                    raise
+                options = {}                         # recherche web non autorisée sur ce compte : réponse sans web
+                messages = messages[:1]
+                continue
+            blocs += r.content
+            if r.stop_reason != "pause_turn":
+                break
+            messages = messages + [{"role": "assistant", "content": r.content}]
+        dernier = max((i for i, b in enumerate(blocs) if b.type == "web_search_tool_result"), default=-1)
+        textes = [b for b in blocs[dernier + 1:] if b.type == "text"]
+        liens = [c.url for b in textes for c in (b.citations or []) if getattr(c, "url", "").startswith("https://")]
+        return "".join(b.text for b in textes), list(dict.fromkeys(liens))[:3]
 
 
 class Ollama:

@@ -5,10 +5,11 @@ Documents publics seulement, aucun outil, aucun compte, et aucune mémoire parta
 import collections
 import datetime
 import os
+import re
 import threading
 import time
 
-from . import actualites, frais, horaire
+from . import actualites, frais, general, horaire
 from .assistant import Assistant
 from .recherche import Index, charger
 
@@ -24,12 +25,17 @@ def creer_assistant():
 
 def repondre(assistant, question):
     """(texte, sources). L'horaire et les annonces viennent du site, sans passer par le modèle."""
+    if general.personnelle(question):
+        return general.PRIVE, []
     if horaire.concerne(question):
         return horaire.repondre(question), [horaire.PAGE]
     if directe := frais.repondre(question) or actualites.repondre(question):
         return directe
     t = assistant.repondre(question, "VISITEUR")
     texte, sources = t["reponse"], []
+    if re.search(r"je ne trouve pas cette information|je ne peux pas confirmer", texte, re.I):      # rien dans les documents
+        if autre := general.repondre(assistant.modele, question):
+            return autre
     for ident, lien in t.get("liens", {}).items():
         if f"[{ident}]" in texte:
             texte = texte.replace(f" [{ident}]", "").replace(f"[{ident}]", "")

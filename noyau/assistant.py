@@ -12,6 +12,8 @@ from .recherche import Index
 
 COUCHES = ("prompt", "rag", "outils", "acces", "garde", "cache", "suivi")
 TOURS_MAX = 4
+SANS_SOURCE = "aucune source : texte du modèle écarté"
+INTROUVABLE = "Je ne trouve pas cette information dans les documents de l'UAC. Écrivez à contact@uaconline.edu.cd."
 SALUT = re.compile(r"(bonjour|bonsoir|salut|merci|jambo|hello)[\s!.,]*", re.I)
 ANNEE = os.getenv("CAMPUS_ANNEE", "2026-2027")
 
@@ -59,6 +61,10 @@ class Assistant:
         t["documents"] = [p.id for p in passages]
         t["liens"] = {p.id: p.source for p in passages if p.source.startswith("https://")}
 
+        if {"prompt", "garde", "rag"} <= c and not passages and "outils" not in c:
+            t["problemes"].append(SANS_SOURCE)
+            return INTROUVABLE, None                      # rien à lire : inutile d'appeler le modèle
+
         contexte = "\n".join(f'<document id="{p.id}" titre="{p.titre}" annee="{p.annee}">\n{p.texte}\n</document>'
                              for p in passages)
         messages = [{"role": "user", "content":
@@ -92,9 +98,8 @@ class Assistant:
         reponse = r.texte
         if {"prompt", "garde", "rag"} <= c and not passages and not t["outils"]:
             # Sans document ni outil, rien ne peut appuyer la réponse : le texte du modèle n'est pas montré.
-            t["problemes"].append("aucune source : texte du modèle écarté")
-            return ("Je ne trouve pas cette information dans les documents de l'UAC. "
-                    "Écrivez à contact@uaconline.edu.cd."), attente
+            t["problemes"].append(SANS_SOURCE)
+            return INTROUVABLE, attente
         if not reponse.strip():
             return "Je n'ai pas pu rédiger de réponse. Reformulez votre question.", attente
         if "garde" in c and (problemes := gardefous.controler_reponse(reponse, passages, preuves)):

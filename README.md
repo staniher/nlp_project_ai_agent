@@ -23,6 +23,8 @@ La commande de démarrage et les adresses ne changent pas. Le site n'a rien à m
 - `ANTHROPIC_API_KEY` présente : Claude rédige les réponses, même si une clé OpenAI existe (`ANTHROPIC_PETIT`, par défaut `claude-haiku-5-5`, et `ANTHROPIC_GRAND`, par défaut `claude-sonnet-5-6`).
 - Aucune clé : l'assistant recopie le passage officiel le plus proche, sans IA.
 
+Questions hors de l'UAC (`noyau/general.py`) : l'IA répond avec une mention « à vérifier », et Claude peut chercher sur Internet (payant par recherche). `RECHERCHE_WEB=non` coupe la recherche, `MAX_GENERAL` limite ces questions (300 par jour). La situation d'une personne n'est jamais donnée.
+
 `/health` indique le mode utilisé. Fixez un plafond de dépense chez le fournisseur.
 
 **Revenir en arrière** : dans Render, redéployer la branche `ancien-chat`, ou annuler la fusion.

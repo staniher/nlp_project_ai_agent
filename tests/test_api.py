@@ -57,3 +57,8 @@ def test_aucun_document_fictif():
 def test_frais_sans_ia():
     r = client.post("/question", json={"question": "Combien M1 SOA va payer cette annee?"}, headers=SITE).json()
     assert "615 $" in r["reponse"] and "2026-2027" in r["reponse"]
+
+
+def test_situation_personnelle_jamais_donnee():
+    r = client.post("/question", json={"question": "Combien Jean Kambale a deja paye ?"}, headers=SITE).json()
+    assert "personnelle" in r["reponse"] and r["sources"] == []
