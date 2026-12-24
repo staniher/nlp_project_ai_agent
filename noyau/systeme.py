@@ -169,11 +169,13 @@ def carte(d):
     if not d["lignes"]:
         return "Aucune carte n'est encore enregistrée à votre nom. Adressez-vous au service des cartes."
     x = d["lignes"][0]
-    if x["imprimee_le"]:
-        texte = f"Votre carte a été imprimée le {jour(x['imprimee_le'])}."
-    else:
-        texte = f"Votre carte est enregistrée depuis le {jour(x['cree_le'])}. Le système ne dit pas si elle est déjà imprimée : demandez au service des cartes."
-    return texte + ("" if x["statut"] == "active" else f" Attention, son statut est « {x['statut']} ».")
+    if x["statut"] == "suspendue":
+        return "Votre carte est suspendue. Adressez-vous au service des cartes."
+    if x["imprime_le"] and x["a_reimprimer"]:
+        return f"Votre carte a été imprimée le {jour(x['imprime_le'])}, mais elle doit être réimprimée. Attendez la nouvelle."
+    if x["imprime_le"]:
+        return f"Oui, votre carte a été imprimée le {jour(x['imprime_le'])}. Demandez au service des cartes quand la retirer."
+    return f"Pas encore. Votre carte est enregistrée depuis le {jour(x['cree_le'])}, mais elle n'est pas encore imprimée."
 
 
 def solde(d):
