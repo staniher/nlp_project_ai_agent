@@ -48,6 +48,21 @@ def lire(action, **champs):
     return donnees
 
 
+def etat():
+    """Pour vérifier l'installation : quelle base répond. Aucun mot de passe, aucune donnée."""
+    if not os.getenv("SYSTEME_URL") or not os.getenv("SYSTEME_CLE"):
+        return {"liaison": "SYSTEME_URL ou SYSTEME_CLE manque dans Render"}
+    try:
+        d = appeler("diagnostic")
+    except urllib.error.HTTPError as erreur:
+        return {"liaison": {403: "clé refusée : SYSTEME_CLE et 'cle' doivent être identiques",
+                            404: "assistant-donnees.php introuvable",
+                            503: "dossier prive introuvable ou incomplet"}.get(erreur.code, f"erreur {erreur.code} du serveur")}
+    except Exception as erreur:
+        return {"liaison": f"serveur injoignable ({type(erreur).__name__})"}
+    return {"liaison": "ok", **d} if d else {"liaison": "SYSTEME_URL doit commencer par https://"}
+
+
 def montant(x):
     return f"{float(x or 0):g}".replace(".", ",") + " $"
 

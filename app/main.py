@@ -20,6 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from noyau import systeme
 from noyau.public import CONTACT, Limites, creer_assistant, repondre
 
 ICI = Path(__file__).resolve().parent
@@ -42,6 +43,14 @@ def accueil():
 @app.get("/sante")
 def sante():
     return {"status": "ok", "mode": MODE, "documents": len({p.source for p in assistant.index.passages})}
+
+
+@app.get("/liaison")
+def liaison(request: Request):
+    """À ouvrir après l'installation sur ExtraHoster : dit quelle base répond."""
+    if refus := limites.refuser("liaison"):
+        return JSONResponse({"liaison": refus}, 429)
+    return systeme.etat()
 
 
 async def traiter(request: Request, champ: str):

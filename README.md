@@ -25,7 +25,7 @@ La commande de démarrage et les adresses ne changent pas. Le site n'a rien à m
 
 Questions hors de l'UAC (`noyau/general.py`) : l'IA répond avec une mention « à vérifier », et Claude peut chercher sur Internet (payant par recherche). `RECHERCHE_WEB=non` coupe la recherche, `MAX_GENERAL` limite ces questions (300 par jour). La situation d'une personne n'est jamais donnée.
 
-Liaison avec le système de l'UAC (`noyau/systeme.py`) : `SYSTEME_URL` et `SYSTEME_CLE` donnent, en lecture seule, les frais et tranches à jour, le calendrier et l'avancement des cours. Un étudiant connecté à son portail peut demander son propre solde, l’avancement de son travail et l’état de sa carte. Sans ces variables, l'assistant fonctionne avec ses documents.
+Liaison avec le système de l'UAC (`noyau/systeme.py`) : `SYSTEME_URL` et `SYSTEME_CLE` donnent, en lecture seule, les frais et tranches à jour, le calendrier et l'avancement des cours. Un étudiant connecté à son portail peut demander son propre solde, l’avancement de son travail et l’état de sa carte. `/liaison` dit quelle base répond. Sans ces variables, l'assistant fonctionne avec ses documents.
 
 `/health` indique le mode utilisé. Fixez un plafond de dépense chez le fournisseur.
 
