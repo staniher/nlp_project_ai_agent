@@ -11,8 +11,8 @@ from pathlib import Path
 # Le fournisseur est choisi d'après la clé présente. Sans clé, l'assistant ne rédige pas :
 # il recopie le passage officiel le plus proche, ou dit qu'il ne trouve pas.
 if not os.getenv("CAMPUS_MODELE"):
-    os.environ["CAMPUS_MODELE"] = ("openai" if os.getenv("OPENAI_API_KEY", "").strip()
-                                   else "anthropic" if os.getenv("ANTHROPIC_API_KEY", "").strip() else "demo")
+    os.environ["CAMPUS_MODELE"] = ("anthropic" if os.getenv("ANTHROPIC_API_KEY", "").strip()
+                                   else "openai" if os.getenv("OPENAI_API_KEY", "").strip() else "demo")
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool

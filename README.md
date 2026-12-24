@@ -20,7 +20,7 @@ L'horaire et les annonces restent lus en direct sur le site, sans passer par l'I
 La commande de démarrage et les adresses ne changent pas. Le site n'a rien à modifier.
 
 - `OPENAI_API_KEY` présente : l'IA d'OpenAI rédige les réponses (`OPENAI_MODEL`, par défaut `gpt-5.4-nano`).
-- `ANTHROPIC_API_KEY` présente : activer aussi `anthropic` dans `requirements.txt`.
+- `ANTHROPIC_API_KEY` présente : Claude rédige les réponses, même si une clé OpenAI existe (`ANTHROPIC_PETIT`, par défaut `claude-haiku-5-5`, et `ANTHROPIC_GRAND`, par défaut `claude-sonnet-5-6`).
 - Aucune clé : l'assistant recopie le passage officiel le plus proche, sans IA.
 
 `/health` indique le mode utilisé. Fixez un plafond de dépense chez le fournisseur.

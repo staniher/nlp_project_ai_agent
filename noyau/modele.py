@@ -32,7 +32,7 @@ def creer():
 class Anthropic:
     def __init__(self):
         import anthropic
-        self.client = anthropic.Anthropic()
+        self.client = anthropic.Anthropic(timeout=40, max_retries=1)
         self.noms = {"petit": os.getenv("ANTHROPIC_PETIT", "claude-haiku-5-5"),
                      "grand": os.getenv("ANTHROPIC_GRAND", "claude-sonnet-5-6")}
 
