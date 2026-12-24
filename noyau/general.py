@@ -31,7 +31,10 @@ def personnelle(question):
     """« Combien X a déjà payé », « les notes de X », « mon solde » : jamais dans le chat public."""
     q = sans_accents(question)
     return bool(
-        re.search(r"\b(ai|dois|reste)(-| )(je|t-il|il)\b.*\b(paye|payer)\b", q)
+        re.search(r"\b(mon|ma) (sujet|soutenance|carte)\b|\bmon (memoire|tfc|travail|projet)\b.*\b(ou en est|avance\w*|evolue\w*|statut|valide\w*|"
+                  r"approuve\w*|accepte\w*|fini\w*)\b|\bou en est mon\b", q)
+        or re.search(r"\b(carte|memoire|tfc|sujet|travail)\s+(de|d.)\s*(l.etudiante?\b|[A-Z][a-z]+\s+[A-Z])", _garder_noms(question))
+        or re.search(r"\b(ai|dois|reste)(-| )(je|t-il|il)\b.*\b(paye|payer)\b", q)
         or not q.startswith("qui ") and re.search(r"\b(a|ont|ai|as)\s+(deja\s+|t-il\s+|t-elle\s+)*(paye|verse|regle)\b", q)
         or re.search(r"\b(mon|mes|ma|son|ses|sa)\s+(solde|dettes?|notes?|points|cotes?|resultats?|paiements?|matricule|bulletin)\b", q)
         or re.search(r"\b(solde|dettes?|notes|points|cotes|resultats|paiements|matricule|bulletin|telephone|adresse)\s+"
@@ -42,7 +45,8 @@ def personnelle(question):
 def sur_moi(question):
     """« Combien ai-je payé ? », « mon solde » : la question porte sur la personne connectée et sur ses frais."""
     q = sans_accents(question)
-    return bool(re.search(r"\b(ai|je|j|moi|mon|mes|ma)\b", q) and re.search(r"\b(solde|dettes?|paye|paiements?|frais|verse|regle)\b", q))
+    return bool(re.search(r"\b(ai|je|j|moi|mon|mes|ma)\b", q) and re.search(r"\b(solde|dettes?|paye|paiements?|frais|verse|regle|"
+                     r"carte|memoire|tfc|sujet|travail|projet|soutenance)\b", q))
 
 
 def _garder_noms(question):

@@ -127,16 +127,56 @@ def calendrier(question):
     return f"Calendrier académique {d['annee']} :\n{texte}\nSource : calendrier du système de l'UAC.", []
 
 
-def mon_solde(jeton):
-    """La réponse va à l'étudiant seul. None si la liaison n'est pas en place."""
+def personnel(question, jeton):
+    """La réponse va à l'étudiant connecté, et à lui seul. None si la question ou la liaison ne conviennent pas."""
+    q = sans_accents(question)
+    action, rediger = (("ma_carte", carte) if re.search(r"\bcarte\b", q) else
+                       ("mon_travail", travail) if re.search(TRAVAIL, q) else ("mon_solde", solde))
     try:
-        d = appeler("mon_solde", jeton=jeton)
+        d = appeler(action, jeton=jeton)
     except urllib.error.HTTPError as erreur:
         return EXPIRE if erreur.code == 401 else None
     except Exception:
         return None
-    if d is None:
-        return None
+    return rediger(d) if d else None
+
+
+TRAVAIL = r"\b(memoire|tfc|sujet|travail|projet|soutenance|chapitres?)\b"
+STATUTS = {"en_attente": "en attente de validation", "approuve": "approuvé", "rejete": "rejeté", "en_cours": "en cours",
+           "finalise": "finalisé", "soutenu": "soutenu", "soumis": "soumis, en attente de lecture", "corrige": "à corriger", "valide": "validé"}
+TYPES = {"memoire": "Mémoire", "tfc": "TFC", "projet_tutore": "Projet tutoré"}
+
+
+def travail(d):
+    if not d["lignes"]:
+        return "Je ne trouve aucun sujet à votre nom dans la gestion des travaux. Adressez-vous à votre faculté."
+    blocs = []
+    for x in d["lignes"]:
+        texte = f"{TYPES.get(x['type'], 'Travail')} « {x['titre']} » : {STATUTS.get(x['statut'], x['statut'])}."
+        if x["statut"] not in ("en_attente", "rejete"):
+            texte += f" Chapitres validés : {int(x['valides'] or 0)} sur {int(x['chapitres'] or 5)}."
+        if v := x["version"]:
+            texte += f" Dernier envoi{' le ' + jour(v['date']) if v['date'] else ''} : {STATUTS.get(v['statut'], v['statut'])}."
+            if v["statut"] == "soumis" and v["etape"] in ("encadreur", "directeur"):
+                texte += f" Il attend l'avis de votre {v['etape']}."
+        if x["soutenance"]:
+            texte += f" Soutenance prévue le {jour(x['soutenance'])}{', ' + x['lieu'] if x['lieu'] else ''}."
+        blocs.append(texte)
+    return "\n".join(blocs) + "\nLes remarques de votre directeur sont sur https://gestiontravaux.uaconline.edu.cd."
+
+
+def carte(d):
+    if not d["lignes"]:
+        return "Aucune carte n'est encore enregistrée à votre nom. Adressez-vous au service des cartes."
+    x = d["lignes"][0]
+    if x["imprimee_le"]:
+        texte = f"Votre carte a été imprimée le {jour(x['imprimee_le'])}."
+    else:
+        texte = f"Votre carte est enregistrée depuis le {jour(x['cree_le'])}. Le système ne dit pas si elle est déjà imprimée : demandez au service des cartes."
+    return texte + ("" if x["statut"] == "active" else f" Attention, son statut est « {x['statut']} ».")
+
+
+def solde(d):
     if not d["lignes"]:
         return f"Je ne trouve pas d'inscription à votre nom pour {d['annee']}. Adressez-vous à la scolarité."
     x = d["lignes"][0]
