@@ -5,6 +5,7 @@ Seul le montant par promotion est ici : aucun nom, aucun effectif, aucune situat
 """
 import re
 
+from . import systeme
 from .texte import sans_accents
 
 ANNEE = "2026-2027"
@@ -56,6 +57,12 @@ def repondre(question):
         return None
     fin = f"\nSource : {RELEVE}. Pour une situation personnelle, écrivez à {CONTACT}."
     trouves = codes(question)
+    annee, direct = systeme.bareme() if trouves else (None, None)
+    if direct:                           # liaison en place : montants lus à la comptabilité, toujours à jour
+        lignes = [f"- {c} : {systeme.montant(direct[c])}" if direct.get(c) else
+                  f"- {c} : montant pas encore indiqué par la comptabilité" for c in trouves]
+        return f"Frais {annee} par étudiant :\n" + "\n".join(lignes) + (
+            f"\nSource : comptabilité de l'UAC. Pour une situation personnelle, écrivez à {CONTACT}."), []
     if len(trouves) == 1 and trouves[0] in MONTANTS:
         code = trouves[0]
         return f"Pour {ANNEE}, les frais de {code} sont de {MONTANTS[code]} $ par étudiant.{fin}", []

@@ -2,6 +2,7 @@
    <script src="https://assistant.uaconline.edu.cd/widget.js" defer></script> */
 (() => {
   const serveur = new URL(document.currentScript.src).origin;
+  const jeton = document.currentScript.dataset.jeton;      // posé par le portail étudiant seulement
   const demarrer = () => {
   if (document.getElementById("assistant-uac")) return;
   document.querySelectorAll("#uac-chat-launcher, #uac-chat-panel").forEach((e) => e.remove());   // ancien chat
@@ -35,6 +36,7 @@
     return p;
   };
   dire("Bonjour. Je réponds d'après les pages publiques de l'UAC : horaires, frais, inscription, calendrier, diplômes.");
+  if (jeton) dire("Vous êtes connecté : vous pouvez aussi demander « Combien ai-je payé ? »");
   for (const idee of ["Horaire L1IAGE", "Frais de la L1", "Réinscription"]) {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = idee;
@@ -57,7 +59,7 @@
     const attente = dire("Je cherche…");
     try {
       const r = await fetch(serveur + "/question", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, jeton }) });
       const d = await r.json();
       attente.textContent = d.reponse || d.erreur;
       for (const lien of d.sources || []) {

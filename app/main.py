@@ -23,7 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from noyau.public import CONTACT, Limites, creer_assistant, repondre
 
 ICI = Path(__file__).resolve().parent
-ORIGINES = os.getenv("ORIGINES", "https://uaconline.edu.cd,https://www.uaconline.edu.cd").split(",")
+ORIGINES = os.getenv("ORIGINES", "https://uaconline.edu.cd,https://www.uaconline.edu.cd,https://student.uaconline.edu.cd").split(",")
 MODE = {"demo": "passages officiels, sans IA"}.get(os.environ["CAMPUS_MODELE"], os.environ["CAMPUS_MODELE"])
 
 app = FastAPI(title="Assistant UAC", version="6.0.0", docs_url=None, redoc_url=None)
@@ -53,16 +53,18 @@ async def traiter(request: Request, champ: str):
     try:
         if len(corps) > 10000:
             raise ValueError
-        question = json.loads(corps)[champ].strip()
+        donnees = json.loads(corps)
+        question, jeton = donnees[champ].strip(), donnees.get("jeton")
         if not question:
             raise ValueError
+        jeton = jeton if isinstance(jeton, str) and len(jeton) < 1000 else None
     except (AttributeError, KeyError, TypeError, ValueError):
         return "Question invalide.", [], 400
     adresse = request.headers.get("x-forwarded-for", request.client.host if request.client else "?")
     if refus := limites.refuser(adresse.split(",")[0].strip()):
         return refus, [], 429
     try:
-        texte, sources = await run_in_threadpool(repondre, assistant, question)
+        texte, sources = await run_in_threadpool(repondre, assistant, question, jeton)
         return texte, sources, 200
     except Exception:
         logging.exception("échec de la réponse")          # le détail reste dans les journaux du serveur

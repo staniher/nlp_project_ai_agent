@@ -9,7 +9,7 @@ import re
 import threading
 import time
 
-from . import actualites, frais, general, horaire
+from . import actualites, frais, general, horaire, systeme
 from .assistant import Assistant
 from .recherche import Index, charger
 
@@ -23,10 +23,15 @@ def creer_assistant():
     return assistant
 
 
-def repondre(assistant, question):
+def repondre(assistant, question, jeton=None):
     """(texte, sources). L'horaire et les annonces viennent du site, sans passer par le modèle."""
     if general.personnelle(question):
+        # Un étudiant connecté ne voit que son propre dossier : le matricule vient du jeton, jamais de la question.
+        if jeton and general.sur_moi(question) and (solde := systeme.mon_solde(jeton)):
+            return solde, []
         return general.PRIVE, []
+    if directe := systeme.echeances(question, frais.codes(question)) or systeme.avancement(question) or systeme.calendrier(question):
+        return directe
     if horaire.concerne(question):
         return horaire.repondre(question), [horaire.PAGE]
     if directe := frais.repondre(question) or actualites.repondre(question):
